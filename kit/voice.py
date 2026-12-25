@@ -7,6 +7,7 @@
 Hindi: run gen with .venv-hindi and pick with .venv-tts. Its guide clips and settings come from "voice" in the ad's lines.json.
 The speaker comes from languages.json, the style from the vibe, the mood of a line from "mood" in lines.json.
 "take": "l10_k10@1.12" on a line forces that take and speed.
+Hindi characters: "style": "hero" on a line uses the settings under "hero" in the ad's "styles" in place of those in "voice".
 Several characters in one ad: "speaker": "Ryan" on a line uses another ready-made voice, "design": "Old woman, dry" invents one from the description.
 Lines that share a character must have exactly the same "speaker" or "design" text.
 """
@@ -18,7 +19,7 @@ os.environ.setdefault("HF_HOME", str(ROOT / "models"))
 MAX_TEMPO = 1.15
 
 
-def cast(l): return l.get("design") or l.get("speaker") or ""   # who speaks this line; empty = the ad's narrator
+def cast(l): return l.get("design") or l.get("speaker") or l.get("style") or ""   # who speaks this line; empty = the ad's narrator
 def pitch_centres(rows, who):
     """Usual pitch of each character, from its well-transcribed takes, so a grandmother is not judged against the announcer."""
     good = {}
@@ -40,13 +41,13 @@ def drop_blip(y, sr):
     return y[:(on[gaps[-1]] + 4) * h] if len(gaps) and on[-1] - on[gaps[-1] + 1] < 12 else y
 
 
-def trim(y, sr, top_db=38):
+def trim(y, sr, top_db=38, pause=.06):
     y = drop_blip(y, sr)
     a, b = librosa.effects.trim(y, top_db=top_db, frame_length=512, hop_length=128)[1]
     y = y[max(0, a - int(.01 * sr)):b + int(.03 * sr)].copy()
-    keep, last = [], 0  # shorten pauses inside the line to 60 ms
+    keep, last = [], 0  # shorten pauses inside the line to 60 ms, or to "pause" seconds in lines.json
     for a, b in librosa.effects.split(y, top_db=top_db, frame_length=512, hop_length=128):
-        keep.append(y[max(last, a - int(.06 * sr)):b]); last = b
+        keep.append(y[max(last, a - int(pause * sr)):b]); last = b
     y = np.concatenate(keep + [y[last:]])
     n = int(.005 * sr); y[:n] *= np.linspace(0, 1, n); n = int(.02 * sr); y[-n:] *= np.linspace(1, 0, n)
     return y
@@ -92,16 +93,19 @@ def gen_chatterbox(n, lines):
     from huggingface_hub import hf_hub_download as hub
     from safetensors.torch import load_file
     from chatterbox.mtl_tts import ChatterboxMultilingualTTS, Conditionals, MTLTokenizer, S3Gen, T3, T3Cond, T3Config, VoiceEncoder
-    HI, BASE, v, dev = "ResembleAI/Chatterbox-Multilingual-hi", "ResembleAI/chatterbox", AD.doc["voice"], "cuda"
+    HI, BASE, dev = "ResembleAI/Chatterbox-Multilingual-hi", "ResembleAI/chatterbox", "cuda"
     ve = VoiceEncoder(); ve.load_state_dict(torch.load(hub(BASE, "ve.pt"), weights_only=True))
     t3 = T3(T3Config.multilingual()); t3.load_state_dict(load_file(hub(HI, "t3_hi.safetensors")))
     s3 = S3Gen(); left = s3.load_state_dict(torch.load(hub(HI, "s3gen_v3.pt"), weights_only=True), strict=False)
     assert not left.unexpected_keys and set(left.missing_keys) <= {"tokenizer._mel_filters", "tokenizer.window"}, left   # these two are computed, not learned
     m = ChatterboxMultilingualTTS(t3.to(dev).eval(), s3.to(dev).eval(), ve.to(dev).eval(), MTLTokenizer(hub(HI, "grapheme_mtl_merged_expanded_v1.json")), dev)
-    def clip(k): m.prepare_conditionals(ROOT / v[k]); return m.conds
-    g, t = clip("guide"), clip("tone"); b = v.get("blend", 0)
-    cond = T3Cond(speaker_emb=b * t.t3.speaker_emb + (1 - b) * g.t3.speaker_emb, cond_prompt_speech_tokens=g.t3.cond_prompt_speech_tokens, emotion_adv=g.t3.emotion_adv).to(device=dev)
+    def clip(f): m.prepare_conditionals(ROOT / f); return m.conds
+    clips = {}
     for l in lines:
+        v = AD.doc["voice"] | (AD.doc["styles"][l["style"]] if "style" in l else {})
+        for f in (v["guide"], v["tone"]): clips[f] = clips.get(f) or clip(f)
+        g, t, b = clips[v["guide"]], clips[v["tone"]], v.get("blend", 0)
+        cond = T3Cond(speaker_emb=b * t.t3.speaker_emb + (1 - b) * g.t3.speaker_emb, cond_prompt_speech_tokens=g.t3.cond_prompt_speech_tokens, emotion_adv=g.t3.emotion_adv).to(device=dev)
         for k in range(n):
             m.conds = Conditionals(cond, t.gen); torch.manual_seed(1000 + k + sum(map(ord, l["id"])))
             sf.write(TAKES / f"{l['id']}_{k}.wav", m.generate(spoken(l), l["lang"], exaggeration=v["exaggeration"], cfg_weight=v["cfg"])[0].numpy(), m.sr)
@@ -109,7 +113,7 @@ def gen_chatterbox(n, lines):
 
 
 # Whisper writes loanwords in either script
-LOAN = {"prompting": "प्रॉम्प्टिंग", "prompt": "प्रॉम्प्ट", "wi-fi": "वाईफाई", "wifi": "वाईफाई", "battery": "बैटरी", "limit": "लिमिट", "computer": "कंप्यूटर"}
+LOAN = {"prompting": "प्रॉम्प्टिंग", "prompt": "प्रॉम्प्ट", "wi-fi": "वाईफाई", "wifi": "वाईफाई", "battery": "बैटरी", "limit": "लिमिट", "computer": "कंप्यूटर", "25": "पच्चीस"}
 
 
 def reading(s, lang):
@@ -136,8 +140,10 @@ def selftest():
     tone = lambda d: np.sin(np.arange(round(d * 24000)) * .06); gap = lambda d: np.zeros(round(d * 24000))
     assert len(drop_blip(np.concatenate([tone(1), gap(.25), tone(.08)]), 24000)) < 1.1 * 24000   # stray thump goes
     for y in (np.concatenate([tone(1), gap(.07), tone(.04)]), np.concatenate([tone(1), gap(.25), tone(.4)])): assert len(drop_blip(y, 24000)) == len(y)   # a final "t" and a real word stay
+    y = np.concatenate([tone(1), gap(.5), tone(.5)]); assert 1.5 < len(trim(y, 24000)) / 24000 < 1.62 and 1.75 < len(trim(y, 24000, pause=.3)) / 24000 < 1.86
     assert reading("न Wi-Fi, न battery!", "hi") == reading("न वाई-फ़ाई न बैटरी।", "hi")
     assert reading("Prompting", "hi") == reading("प्रॉम्प्टिंग", "hi")
+    assert reading("25 साल बाद", "hi") == reading("पच्चीस साल बाद…", "hi")
     assert reading("घास", "hi") != reading("घूस", "hi")
     rows = [dict(id=i, match=m, f0=f) for i, m, f in (("a", 1, 200), ("b", 1, 220), ("g", 1, 120), ("g", .3, 400))]
     assert pitch_centres(rows, {"a": "", "b": "", "g": "gran"}) == {"": 210, "gran": 120}   # characters stay apart, misheard takes do not count
@@ -152,10 +158,10 @@ def pick(device):
     for l in LINES:
         want = reading(l["text"] if l["lang"] == "en" else spoken(l), l["lang"])
         for f in sorted(TAKES.glob(f"{l['id']}_*.wav")):
-            key = f"{f.parent.name}/{f.stem}@{f.stat().st_mtime_ns}@{spoken(l)}"
+            key = f"{f.parent.name}/{f.stem}@{f.stat().st_mtime_ns}@{spoken(l)}" + (f"@{l['pause']}" if "pause" in l else "")
             if key in cache:
                 rows.append(cache[key] | {"take": f.stem, "slot": round(slot(l), 3)}); continue
-            y, sr = librosa.load(f, sr=None, mono=True); y = trim(y, sr)
+            y, sr = librosa.load(f, sr=None, mono=True); y = trim(y, sr, pause=l.get("pause", .06))
             if len(y) / sr > slot(l) * MAX_TEMPO * 1.08: continue  # can never fit
             pad = np.pad(librosa.resample(y, orig_sr=sr, target_sr=16000), (4800, 8000)).astype("float32")
             r = w.transcribe(pad, language=l["lang"][:2], temperature=0, condition_on_previous_text=False)
@@ -181,7 +187,7 @@ def pick(device):
         if want_take and all(r["take"] != want_take for r in c): raise SystemExit(f"{l['id']}: take {want_take} is missing or does not fit its slot")
         best = next((r for r in c if r["take"] == want_take), None) or max(c, key=lambda r: r["score"])
         y, sr = librosa.load(TAKES / f"{best['take']}.wav", sr=None, mono=True)
-        tmp = out / "_trim.wav"; sf.write(tmp, trim(y, sr), sr)
+        tmp = out / "_trim.wav"; sf.write(tmp, trim(y, sr, pause=l.get("pause", .06)), sr)
         t = min(max(best["tempo"], float(speed or 1)), MAX_TEMPO)
         sp.run(["ffmpeg", "-v", "error", "-y", "-i", tmp, "-af", (f"atempo={t}," if t > 1 else "") + "aresample=48000", out / f"{l['id']}.wav"], check=True); tmp.unlink()
         best["final_dur"] = round(sf.info(out / f"{l['id']}.wav").duration, 3); best["fits"] = best["final_dur"] <= best["slot"]

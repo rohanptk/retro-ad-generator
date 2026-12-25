@@ -35,7 +35,6 @@ def join(parts, whole):
             b = Path(p).read_bytes()
             if hashlib.sha256(b).hexdigest() != want: raise OSError(f"{p} arrived damaged")
             o.write(b)
-    for p, _ in parts: Path(p).unlink()
     return whole
 
 
@@ -50,10 +49,11 @@ def files(folders):
 def receive(parts, delete):
     ROOT.mkdir(parents=True, exist_ok=True)
     for n in delete: (ROOT / n).unlink(missing_ok=True)
-    if parts:
+    if parts and Path(parts[0][0]).exists():   # parcels go last and in order: the first one gone means all was unpacked, and only the answer got lost
         z = join(parts, BOX / "in.zip")
         with zipfile.ZipFile(z) as a: a.extractall(ROOT)
         z.unlink()
+    for p, _ in parts: Path(p).unlink(missing_ok=True)
 
 
 def start(job, argv, cwd):
@@ -88,10 +88,10 @@ def call(name, args):
 
 
 def guard():
-    """Give the machine back when nobody uses it: 20 min after the last contact, or 2 h when finished results still wait for the laptop."""
+    """Give the machine back when nobody uses it: 20 min after the last contact, or 3 h when a job runs (it may hang) or its results still wait for the laptop."""
     while True:
         time.sleep(30)
-        if all(j.poll() is not None for j in jobs.values()) and time.time() - seen["t"] > (7200 if seen["waiting"] else 1200):
+        if time.time() - seen["t"] > (10800 if seen["waiting"] else 1200):   # waiting: from start to collected
             from google.colab import runtime; runtime.unassign(); return
 
 

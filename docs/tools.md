@@ -45,7 +45,9 @@ sends changed files, runs the same command, and brings results back. Scripts: `s
 - Unplugged during a laptop job: it freezes until the charger is back. It keeps its graphics memory while frozen.
 - Interrupted (sleep, Wi-Fi, closed window): run the same command again and it picks the job up.
 - `gpu.sh status` shows power, job and machine. `gpu.sh stop` gives the machine back; an unused machine gives itself back after 20 min
-  (2 h if results are waiting). `POWER=battery bash scripts/gpu.sh ...` sends a job to Colab while plugged in.
+  (3 h if a job is running or its results are waiting). `gpu.sh stop --drop` also throws away a running job.
+  `POWER=battery bash scripts/gpu.sh ...` sends a job to Colab while plugged in.
+- Two machines at once: `LANE=cpu bash scripts/gpu.sh ...` for drawing, tape and encodes (2 processors, 13 GB, 0.08 units an hour). Colab refused a second GPU machine next to the first (2026-12-25). Each lane has its own machine, queue, `status` and `stop`. Lanes must not write the same files.
 - Sent: code git would track, the ad's `audio/out`, and its 3D frames if the command draws. A finished video is sent only if the command names it.
   `*.mov` and `*-taped.mp4` stay on Colab. Never sent: `.env`, other ads, models.
 - L4 has one memory size; only the T4 has a high-RAM choice (50 GB).

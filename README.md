@@ -640,7 +640,7 @@ bash scripts/gpu.sh stop
 POWER=battery bash scripts/gpu.sh node kit/render.mjs productions/002-zero-bugs
 ```
 
-`status` shows power and jobs, `stop` gives back the Colab machine, and `POWER=battery` sends a job to Colab while plugged in. An unused machine gives itself back after 20 minutes, or 2 hours if results are waiting. Colab use may consume your compute units.
+`status` shows power and jobs, `stop` gives back the Colab machine, and `POWER=battery` sends a job to Colab while plugged in. An unused machine gives itself back after 20 minutes, or 3 hours if a job is running or its results are waiting. `stop --drop` also throws away a running job. Colab use may consume your compute units.
 
 Always name the ad's folder (`productions/...`) in the command. Otherwise its files are not sent and no results come back.
 

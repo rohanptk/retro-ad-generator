@@ -4,7 +4,9 @@ Both 48 kHz stereo, exact length, -14 LUFS, below -1 dBTP.
   .venv-tts python kit/mix.py productions/<ad>      needs "music": {"take": "ace_11"} in lines.json, the chosen file in audio/out/music
 Optional in lines.json: "voice": {"clear": true} keeps the voice out of the old-TV tone and dips its nasal band; {"room": 0.5} adds a public-hall echo.
 "delay": 0.4 on a line starts its voice that many seconds into the line.
+"gain": 3 on a line makes its voice that many dB louder than the rest; "echo": [0.18, 0.5] repeats it every 0.18 s, each repeat half as loud.
 "song": {"take": "x", "shot": "s6", "from": 0.4} replaces the music with a sung track from that shot to the end.
+"then": {"take": "then_11", "shot": "s7", "level": 0.12} changes to a second instrumental from that shot to the final chord; it dips under the voice like the first.
 """
 import re, subprocess as sp, sys
 import librosa, numpy as np, soundfile as sf
@@ -36,6 +38,11 @@ lead = int(np.argmax([o[k::per][:30].mean() for k in range(per)])) * 480
 m = np.zeros((N, 2)); y = y[:, lead:lead + N].T; m[:len(y)] = y
 cut = round(end * SR); n = SR // 20; m[cut - n:cut] *= np.linspace(1, 0, n)[:, None]; m[cut:] = 0
 m *= ad.music.get("level", .16) / np.sqrt((m[:cut] ** 2).mean()); song, V = doc.get("song", {}), doc.get("voice", {})
+if "take" in (then := doc.get("then", {})):
+    i = round(at[then["shot"]] * SR); m[i - n:i] *= np.linspace(1, 0, n)[:, None]; m[i:] = 0; hits = [h for h in hits if h <= at[then["shot"]]]
+    y, _ = librosa.load(ad.out / "music" / f"{then['take']}.wav", sr=SR, mono=False); y = np.atleast_2d(y); y = np.vstack([y, y])[:2]
+    y = y[:, np.flatnonzero(np.abs(y).max(0) > .02 * np.abs(y).max())[0]:][:, :cut - i].T; m[i:i + len(y)] = y * then.get("level", .16) / np.sqrt((y ** 2).mean())
+    m[i:i + n] *= np.linspace(0, 1, n)[:, None]; m[cut - n:cut] *= np.linspace(1, 0, n)[:, None]
 if "take" not in song: s.button(m, end, ad.music["key"])
 for h in hits: s.add(m, s.crash(), h, .15)
 if "stop" in ad.music:  # "stop": {"shot": "s7", "dt": 0.3} silences the music from there until the closing chord
@@ -53,7 +60,8 @@ for l in doc["lines"]:
     y, sr = sf.read(f); assert sr == SR
     y = clean(s.filt(y, "high", 85)) if V.get("clear") else s.filt(y, "high", 110) + .35 * s.filt(s.filt(y, "high", 110), "high", 2800)
     e = np.sqrt(uniform_filter1d(y ** 2, SR // 50)) + 1e-4; y = y * (e / e.max()) ** -.35   # gentle levelling
-    y *= .2 / np.sqrt((y[np.abs(y) > .02 * np.abs(y).max()] ** 2).mean())
+    y *= .2 * 10 ** (l.get("gain", 0) / 20) / np.sqrt((y[np.abs(y) > .02 * np.abs(y).max()] ** 2).mean())
+    if "echo" in l: k, g = round(l["echo"][0] * SR), l["echo"][1]; y = sum(np.pad(y, (j * k, (5 - j) * k)) * g ** j * (1 if j == 0 else .7) for j in range(6))
     i = round((l["start"] / fps + l.get("delay", 0)) * SR); dip[i:round(l["end"] / fps * SR)] = l.get("duck", 8); y = y[:N - i]; v[i:i + len(y)] += y
 
 fx = np.zeros((N, 2)); F = lambda x: x / np.abs(x).max()

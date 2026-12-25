@@ -4,7 +4,10 @@ Plugged in: on the laptop, one job at a time; unplugging freezes the job until t
 On battery: on Google Colab (L4, else T4 with high RAM, else T4). Changed files go up, results come back, the exit code is the job's own.
 Interrupted (sleep, lost Wi-Fi, closed window)? The same command picks the running job up again.
   gpu.sh status     what is running       gpu.sh stop     give the Colab machine back (do this when an ad is finished)
+                                               gpu.sh stop --drop     the same, and throw away a job that is still recorded
   .venv-colab-cli/Scripts/python scripts/heavy.py selftest
+Second machine at once: LANE=cpu bash scripts/gpu.sh ... (also for status and stop), for drawing, tape and encodes. It has no GPU: Colab refuses a second GPU machine on this account (2026-12-25).
+Each lane (cpu, cpu2 ...) has its own machine and queue; do not let two lanes write the same files.
 First time on a new laptop: scripts/colab_login.py. Everything Colab needs to look like this laptop is in scripts/colab_setup.sh.
 """
 import hashlib, json, os, re, shutil, subprocess as sp, sys, time, uuid, zipfile
@@ -13,8 +16,9 @@ from pathlib import Path
 import psutil
 ROOT = Path(__file__).resolve().parents[1]; sys.path[:0] = [str(ROOT / "kit"), str(ROOT / "scripts")]
 import colab_remote as R, power
-BOX = ROOT / ".colab"; STATE = BOX / "state.json"; NAME = "retro-ad"
-KINDS = [["--gpu", "L4"], ["--gpu", "T4", "--high-mem"], ["--gpu", "T4"]]
+LANE = re.sub(r"\W", "", os.environ.get("LANE", ""))   # LANE=cpu: a second Colab machine beside the first, with its own queue
+BOX = ROOT / ".colab" / LANE; STATE = BOX / "state.json"; NAME = "retro-ad" + ("-" + LANE if LANE else "")
+KINDS = [[]] if LANE.startswith("cpu") else [["--gpu", "L4"], ["--gpu", "T4", "--high-mem"], ["--gpu", "T4"]]
 CODE = ["kit", "scripts", "vibes", "languages.json"]
 say = lambda *a: print("[heavy]", *a, flush=True)
 
@@ -27,6 +31,11 @@ class NoContact(Exception): "Colab cannot be reached"
 class Lock:
     """One job at a time. A lock whose owner no longer runs is cleared."""
     def __init__(self, path): self.path = Path(path)
+    def holder(self):
+        """The live process that has the lock, or None."""
+        try: owner = int((self.path / "pid").read_text())
+        except (OSError, ValueError): return None
+        return owner if psutil.pid_exists(owner) else None
     def __enter__(self):
         told = False
         while True:
@@ -137,16 +146,25 @@ def tracked(folders):
     return {n for n in out.split("\0") if n and (ROOT / n).is_file() and Path(n).name != ".env"}
 
 
+def borrowed(ads):
+    """Other ads named in these ads' code, and in the code of those: a new version may import from the one before."""
+    every, found = {d.name for d in (ROOT / "productions").glob("*") if d.is_dir()}, list(ads)
+    for a in found:   # grows on the way, so chains are followed
+        for n in tracked([f"productions/{a}"]):
+            if n.endswith((".py", ".js", ".sh")): found += every.intersection(re.findall(r"[\w.-]+", (ROOT / n).read_text("utf8", "replace"))) - set(found)
+    return [f"productions/{a}" for a in found[len(ads):]]
+
+
 def wanted(argv, cwd):
-    """(files to have on the machine, folders this list fully describes)."""
-    ads, blob, draws = scope(argv, cwd); own = [f"productions/{a}" for a in ads]; full = [f"{d}/audio/out" for d in own]
+    """(files to have on the machine, folders this list fully describes, the ads worked on, ads only read from)."""
+    ads, blob, draws = scope(argv, cwd); own = [f"productions/{a}" for a in ads]; lent = borrowed(ads); full = [f"{d}/audio/out" for d in own]
     if draws:
         full += [f"{d}/blender/out" for d in own]
         full += [s for d in own if (ROOT / d / "lines.json").exists() for s in json.loads((ROOT / d / "lines.json").read_text("utf8")).get("seq", {}).values()]
-    names = tracked(CODE + own) | {f.relative_to(ROOT).as_posix() for d in full for f in (ROOT / d).rglob("*") if f.is_file() and not f.name.endswith(R.STAY)}
+    names = tracked(CODE + own + lent) | {f.relative_to(ROOT).as_posix() for d in full for f in (ROOT / d).rglob("*") if f.is_file() and not f.name.endswith(R.STAY)}
     # finished or in-between videos and pictures: only when the command names them
     names |= {f.relative_to(ROOT).as_posix() for d in own for f in (ROOT / d / "out").rglob("*") if f.is_file() and f.relative_to(ROOT).as_posix() in blob}
-    return names, CODE + full, own
+    return names, CODE + full, own, lent
 
 
 def stamp(own): return {f.relative_to(ROOT).as_posix(): [f.stat().st_size, f.stat().st_mtime_ns] for d in own for f in (ROOT / d).rglob("*") if f.is_file()}
@@ -158,7 +176,7 @@ def move(parts, up):
 
 
 def send(argv, cwd):
-    names, full, own = wanted(argv, cwd); there = ask("files", CODE + own + [f for f in full if f not in CODE])
+    names, full, own, lent = wanted(argv, cwd); there = ask("files", CODE + own + lent + [f for f in full if f not in CODE])
     ours = {n: R.sha(ROOT / n) for n in names}; new = sorted(n for n in ours if there.get(n) != ours[n])
     gone = [n for n in there if n not in ours and any(n == f or n.startswith(f + "/") for f in full)]
     parts = R.pack(ROOT, new, BOX / "in") if new else []
@@ -198,11 +216,12 @@ def finish(job):
     if c["parts"]:
         near = [[str(BOX / Path(p).name), s] for p, s in c["parts"]]; move([(p.lstrip("/"), n) for (p, _), (n, _) in zip(c["parts"], near)], False)
         z = R.join(near, BOX / "back.zip"); say(f"received {len(c['names'])} files, {z.stat().st_size / 2 ** 20:.0f} MB"); unpack(z, job["before"]); z.unlink()
+        for n, _ in near: Path(n).unlink()
     ask("collected"); save(None); return r["code"]
 
 
 def save(job):
-    BOX.mkdir(exist_ok=True); t = STATE.with_suffix(".part"); t.write_text(json.dumps(job), "utf8"); os.replace(t, STATE)
+    BOX.mkdir(parents=True, exist_ok=True); t = STATE.with_suffix(".part"); t.write_text(json.dumps(job), "utf8"); os.replace(t, STATE)
 def load(): return json.loads(STATE.read_text("utf8")) if STATE.exists() else None
 
 
@@ -236,9 +255,13 @@ def run_colab(argv, cwd):
 def main(argv):
     if argv == ["selftest"]: return selftest()
     if argv == ["status"]:
-        job = load(); print("power:", power.state(True)); print("Colab job:", " ".join(job["argv"]) if job else "none"); print(cli("sessions")[1]); return 0
+        job = load(); print("power:", power.state(True)); print("Colab job:", " ".join(job["argv"]) if job else "none"); print(cli("sessions")[1], cli("usage")[1]); return 0
+    if argv == ["stop", "--drop"]:
+        lock = Lock(BOX / "lock")
+        if pid := lock.holder(): say(f"process {pid} is following a job and would start it again on a new machine; press Ctrl+C there first, then run this again"); return 1
+        with lock: save(None); print(cli("stop", "-s", NAME)[1], cli("sessions")[1]); return 0
     if argv == ["stop"]:
-        if load(): say("a job's results were not collected yet; run its command again first, or delete .colab/state.json to drop them"); return 1
+        if load(): say("a job's results were not collected yet; run its command again first, or drop them: bash scripts/gpu.sh stop --drop"); return 1
         print(cli("stop", "-s", NAME)[1], cli("sessions")[1]); return 0
     if not argv: raise SystemExit(__doc__)
     cwd = Path.cwd(); job = load()
@@ -256,7 +279,7 @@ def main(argv):
 # ---------- selftest: a pretend Colab in a temporary folder, nothing leaves the laptop ----------
 def selftest():
     global ROOT, BOX, STATE, cli, KINDS
-    import io, contextlib, tempfile
+    import io, contextlib, tempfile; from types import SimpleNamespace as Fake
     os.environ.setdefault("GIT_BASH", r"C:\Program Files\Git\bin\bash.exe"); py = Path(sys.executable).as_posix()
     # freeze and continue: a counter must not move while "unplugged"
     with tempfile.TemporaryDirectory() as d:
@@ -277,6 +300,11 @@ def selftest():
         (ad / "a.sh").unlink(); (ad / "b.sh").unlink()
         assert "productions/900-x/out/main.mp4" in wanted(["py", "productions/900-x/out/main.mp4"], ROOT)[0]
         assert remote_args([str(ROOT) + "\\kit", "/" + ROOT.as_posix()[0].lower() + ROOT.as_posix()[2:] + "/kit"]) == ["/content/ad\\kit", "/content/ad/kit"]
+        # 900-x borrows from 901-y, which borrows from 902-z; "901" is only the start of a name
+        for n, s in {"900-x/blender/cast.py": "'../../901-y/blender'", "901-y/blender/props.py": "import x  # 902-z", "902-z/a.sh": "", "901/a.py": "", "901-y/audio/out/v.txt": "", "901-y/blender/out/s1/0000.png": ""}.items():
+            (ROOT / "productions" / n).parent.mkdir(parents=True, exist_ok=True); (ROOT / "productions" / n).write_text(s)
+        more = wanted(["node", "kit/render.mjs", "productions/900-x"], ROOT); extra = {n for n in more[0] if n.startswith("productions/90") and "900-x" not in n}
+        assert extra == {"productions/901-y/lines.json", "productions/901-y/blender/props.py", "productions/902-z/a.sh"} and more[2] == ["productions/900-x"], more
         live, calls, drop = {}, [], {"n": 0}
         def cli(*a, stdin=None, timeout=0):
             calls.append(a); where = lambda p: d / "far" / p.replace("content/", "", 1).lstrip("/")
@@ -299,6 +327,9 @@ def selftest():
         BOX.mkdir()
         job = ["bash", "-c", "cat audio/out/v.txt | wc -c; echo new > audio/out/n.txt; echo far > lines.json; test ! -e audio/out/old.txt && echo mirrored; echo b > out.mov; exit 3"]
         assert run_colab(["bash", "-c", "true"], ad) == 0
+        sent = len([a for a in calls if a[0] == "upload"]); assert (far / "productions/901-y/blender/props.py").exists()
+        assert run_colab(["bash", "-c", "echo far > ../901-y/new.txt"], ad) == 0 and not (ROOT / "productions/901-y/new.txt").exists(), "nothing comes back for a borrowed ad"
+        assert len([a for a in calls if a[0] == "upload"]) == sent, "unchanged files are not sent again"
         assert [a[3:] for a in calls if a[0] == "new"] == [("--gpu", "L4"), ("--gpu", "T4", "--high-mem")], "GPU order"
         (ad / "audio/out/old.txt").unlink(); drop["n"] = 1; log = io.StringIO()
         try: run_colab(job, ad); raise AssertionError("should have been interrupted")
@@ -310,6 +341,36 @@ def selftest():
         assert (ad / "lines.json").read_text() == "laptop edit" and (ad / "lines.colab.json").read_text().strip() == "far"
         assert load() is None and not list(BOX.glob("*.0*"))
         live.clear(); assert run_colab(["bash", "-c", "exit 0"], ad) == 0, "a lost machine is replaced"
+        # a second "receive" after a lost answer, also with only some parcels deleted; damage must still be noticed
+        (d / "big").write_text("voice" * 999); send_box = lambda: R.pack(d, ["big"], d / "p/in"); box = send_box(); assert len(box) > 2
+        R.receive(box, []); assert (far / "big").exists() and not list((d / "p").iterdir()); R.receive(box, [])
+        box = send_box(); Path(box[0][0]).unlink(); R.receive(box, []); assert not list((d / "p").iterdir())
+        for harm in (lambda p: p.write_bytes(bytes(1000)), Path.unlink):
+            box = send_box(); harm(Path(box[1][0]))
+            try: R.receive(box, []); raise AssertionError("damage went unnoticed")
+            except OSError: assert Path(box[0][0]).exists()
+        # guard: seconds without contact, a job not collected yet -> machine given back or not. The job in it never ends
+        class Awake(Exception): pass
+        def freed(quiet, waiting):
+            naps, gave = iter([0]), []; R.seen.update(t=0, waiting=waiting); sys.modules["google.colab"] = Fake(runtime=Fake(unassign=lambda: gave.append(1)))
+            def sleep(s):
+                if next(naps, None) is None: raise Awake
+            R.time = Fake(time=lambda: quiet, sleep=sleep)
+            try: R.guard()
+            except Awake: pass
+            finally: R.time = time; del sys.modules["google.colab"]
+            return bool(gave)
+        R.jobs["hung"] = Fake(poll=lambda: None); assert [freed(10700, True), freed(10900, True), freed(1100, False), freed(1300, False)] == [False, True, False, True]
+        del R.jobs["hung"]; R.seen["waiting"] = False
+        R.start("w", ["true"], "."); assert R.seen["waiting"]; R.jobs["w"].wait(); R.poll("w", 0); R.collect([], {}); assert R.seen["waiting"]; R.collected(); assert not R.seen["waiting"]
+        # stop: refuses with a job recorded; --drop refuses only while someone follows the job
+        stops = lambda: len([a for a in calls if a[0] == "stop"]); n = stops(); save({"argv": ["x"]}); log = io.StringIO()
+        with contextlib.redirect_stdout(log):
+            assert main(["stop"]) == 1 and "stop --drop" in log.getvalue()
+            with Lock(BOX / "lock"): assert main(["stop", "--drop"]) == 1 and "Ctrl+C" in log.getvalue()
+            assert load() and stops() == n
+            (BOX / "lock").mkdir(); (BOX / "lock/pid").write_text("999999999")   # left behind by a process that is gone
+            assert main(["stop", "--drop"]) == 0 and load() is None and stops() == n + 1 and not (BOX / "lock").exists()
         live.clear(); KINDS = [["--gpu", "L4"]]; assert machine(lambda: "mains", 1) is None, "charger back while waiting"
     print("selftest passed"); return 0
 

@@ -47,5 +47,6 @@ case $1 in
     launcher "/c/Program Files/Blender Foundation/Blender 5.2/blender.exe" blender "exec $T/$BLENDER/blender \"\$@\""
     launcher /usr/local/bin/node node "export CHROME=$T/chrome LOCALAPPDATA=/tmp; mkdir -p /tmp/ms-playwright; exec $T/node/bin/node \"\$@\""
     printf '#!/bin/sh\nexit 0\n' > /usr/local/bin/powershell.exe; chmod +x /usr/local/bin/powershell.exe   # ad scripts lower their Windows priority with it
+    printf '#!/bin/sh\nfor a; do :; done\nprintf "%%s\\n" "$a"\n' > /usr/local/bin/cygpath; chmod +x /usr/local/bin/cygpath   # paths need no translation here: prints its last argument
     launcher $AD/tools/ntsc-rs/app/ntsc-rs-windows-standalone/bin/ntsc-rs-cli.exe ntsc "exec $T/ntsc-cli \"\$@\"" ;;
 esac

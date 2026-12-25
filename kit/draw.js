@@ -215,7 +215,10 @@ function subs(x, f, captions) {                               // transparent lay
   const on = LINES.filter(l => l.screen !== false && f >= l.start && f < l.end).sort((a, b) => b.voice - a.voice);
   const put = (t, y, size, col, cx = 540) => { x.font = `700 ${size}px Barlow`; size *= Math.min(1, 980 / x.measureText(t).width); x.font = `700 ${size}px Barlow`; x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.lineJoin = 'round'; x.strokeStyle = '#0a0a0a'; x.lineWidth = 13; x.strokeText(t, cx + 2, y + 3); x.fillStyle = col; x.fillText(t, cx, y); };
   const shown = on.filter(l => captions && l.caption !== false), voiced = shown.filter(l => l.voice || l.sung), quiet = shown.filter(l => !l.voice && !l.sung);
-  if (voiced[0]) put(voiced.at(-1).sub, 1580, 58, '#fff8d8');
+  if (voiced[0]) {   // a line that would shrink below three quarters goes on two rows, split at the space nearest the middle
+    const t = voiced.at(-1).sub, mid = t.length / 2; x.font = '700 58px Barlow'; const gaps = [...t.matchAll(/ /g)].map(m => m.index), cut = x.measureText(t).width > 1300 && gaps.sort((a, b) => Math.abs(a - mid) - Math.abs(b - mid))[0];
+    if (cut) { put(t.slice(0, cut), 1580, 58, '#fff8d8'); put(t.slice(cut + 1), 1650, 58, '#fff8d8'); } else put(t, 1580, 58, '#fff8d8');
+  }
   const note = on.find(l => l.note);
   if (quiet[0]) put(quiet[0].sub, 1522, 44, '#ffe04a');
   if (note) { const h = 78, y = 1307; x.lang = note.lang; x.font = `900 54px title-${note.lang}`; const w = x.measureText(note.text).width + 56; x.save(); x.translate(540, y + h / 2); x.scale(back(ph(f - note.start, 4, 10)), 1);

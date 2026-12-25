@@ -54,7 +54,8 @@ def check(data, charsets=()):
         if name in seen:
             errors.append(f"{name}: duplicate id")
         seen.add(name)
-        for key in ("id", "text", "sub", "lang"):
+        wordless = line.get("wordless") and not line.get("voice")   # holds the place of a shot with no words
+        for key in ("id", "lang") if wordless else ("id", "text", "sub", "lang"):
             if not str(line.get(key) or "").strip():
                 errors.append(f"{name}: missing or empty {key}")
         text, lang = line.get("text") or "", line.get("lang")
@@ -69,6 +70,9 @@ def check(data, charsets=()):
         elif line.get("voice"):
             voiced.append((name, start, end))
 
+        if wordless:
+            if text: errors.append(f"{name}: wordless line has text")
+            continue
         if lang == "ko" and not HANGUL.search(text):
             errors.append(f"{name}: Korean line has no Hangul")
         if lang == "ja" and not KANA_OR_KANJI.search(text):
@@ -142,6 +146,9 @@ def selftest():
     hindi = {"frames": 100, "lang": "hi", "vibe": "india-doordarshan", "lines": [
         {"id": "a", "start": 0, "end": 40, "lang": "hi", "voice": True, "text": "असली घास!", "sub": "Real grass!"}]}
     assert check(hindi) == [], check(hindi)
+    quiet = {"id": "q", "start": 40, "end": 60, "lang": "hi", "voice": False, "wordless": True, "text": "", "sub": ""}
+    assert check(hindi | {"lines": hindi["lines"] + [quiet]}) == []
+    for change in ({"voice": True}, {"text": "घास"}): assert check(hindi | {"lines": hindi["lines"] + [quiet | change]}), change
     hindi["lines"][0]["text"] = "Asli ghaas!"
     assert any("no Devanagari" in e for e in check(hindi)), check(hindi)
     print(f"selftest passed: good samples clean, {len(bad) + len(rules) + 3} bad samples caught")
