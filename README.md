@@ -93,7 +93,7 @@ Finished videos are not in this repo. Each folder has the script, the drawing co
 | [004 Janhit Mein Jaari](productions/004-janhit-mein-jaari/brief.md) | A grave public health warning about prompting loses its composure and becomes a song about going outside. | Hindi | Grainy black and white, then colour | Flat drawing and a sung chorus. 19.5 s |
 | [005 Bul-Jja-Jja](productions/005-bul-jja-jja/brief.md) | Everyone swears the noodles are not spicy while their bodies say otherwise. Tiny grandma finds them bland. | Korean | Sunny 1980s cut-paper commercial | Flat drawing, led by moving type. 18 s |
 | [005 v2](productions/005-bul-jja-jja-v2/brief.md) | Add water, get fire: a sleeping noodle block wakes up as a fire creature. The Korean words for water and fire differ by two small strokes, which become its horns. | Korean | Glossy 3D toys on flat colours | Blender 3D with 2D type. 18 s |
-| [005 v3](productions/005-bul-jja-jja-v3/brief.md) | A tragic breakup in the rain. Egg is not heartbroken; it is eating spicy noodles. | Korean | Fake K-drama, noodles in a leather jacket | **Script in progress, not made yet** |
+| [005 v3](productions/005-bul-jja-jja-v3/brief.md) | A tragic breakup in the rain. Egg is not heartbroken; it is eating spicy noodles. | Korean | Fake K-drama, noodles in a leather jacket | Blender 3D, with words as objects in the scene. 18 s |
 
 ## Repo map
 

@@ -110,3 +110,8 @@ def splash(d=.7):
     t = tt(d); out = filt(noise(d), "band", (500, 5000)) * np.exp(-t / .12) + .9 * np.sin(2 * np.pi * 85 * t) * np.exp(-t / .07)
     for _ in range(9): u = tt(.07); x = np.sin(2 * np.pi * np.cumsum(rng.uniform(500, 1100) * (1 + 9 * u)) / SR) * np.exp(-u / .02); i = round(rng.uniform(.1, .55) * SR); out[i:i + len(x)] += .5 * x
     return fade(out)
+def rain(d=8.4): x = np.pad(filt(noise(d), "high", 900), 0); t = tt(d); return x * (.8 + .2 * np.sin(2 * np.pi * .4 * t)) * np.minimum(1, t / .15) * np.minimum(1, (d - t) / .05)
+def sting(d=1.1):  # soap-opera "dun!": low brass minor chord with a drum under it
+    t = tt(d); x = sum(brass(hz(n), d)[:len(t)] for n in ("A2", "E3", "A3", "C4")) * np.exp(-t / .45); x[:round(.3 * SR)] += 2.2 * stamp()[:round(.3 * SR)]; return fade(x, .05)
+def slurp(d=.62):  # wet noise sweeping up, chopped by the noodle flapping, then a pop
+    t = tt(d); u = t / d; x = sum(filt(noise(d), "band", (f, f * 1.5)) * np.exp(-((u - c) / .22) ** 2) for f, c in ((700, .1), (1100, .35), (1800, .6), (2900, .85))) * (.55 + .45 * np.sin(2 * np.pi * (24 + 22 * u) * t)); p = tt(.07); return fade(np.concatenate([x, .9 * np.sin(2 * np.pi * (500 + 9000 * p) * p) * np.exp(-p / .018)]))

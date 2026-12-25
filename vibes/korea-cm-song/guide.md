@@ -7,3 +7,4 @@
 - **Flashing:** full-screen syllables keep one background colour and slam from 1.16x at most. Changing colours plus a 1.75x slam gave 8 flashes a second.
 - **3D version:** glossy toys on flat sets (flower-tile kitchen, checked table, flame scallops). Words that belong to the story are 3D, the announcer's are type. See `005-bul-jja-jja-v2`.
 - **Sources and certainty:** `docs/vibe-research.md`; no real Korean footage was studied for this look.
+- **K-drama version:** rain, neon and lightning at night, then sunny colour when the joke breaks. The words are objects in the scene and get touched (rained, cracked, slurped). See `005-bul-jja-jja-v3`.

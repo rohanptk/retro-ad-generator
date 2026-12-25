@@ -90,3 +90,6 @@ Deleted on 2026-12-24 after testing: Qwen VoiceDesign, VOICEVOX and WhisperX. `v
 - Black Han Sans turns into a solid block when extruded, and its 짜 reads as 파: draw big 3D letters from strokes (`word` in `props.py`).
 - Invented voices (`"design"`) drift between lines (134, 269 and 413 Hz for one announcer): use the ad's narrator for a character with several lines. Very short lines ("더 줘") need about 12 takes and more than one Whisper model to choose.
 - `"delay": 0.4` on a line starts its voice later (`kit/mix.py`). `preview.sh` renders all shots small in about a minute: do this before full quality.
+- **v3, fake K-drama** (`005-bul-jja-jja-v3`): test voices inside the mix, not alone. Four lines that were clear alone were misheard under rain, thunder and the ballad. `audio/try.py l8=take1,take2` swaps takes into the real mix and counts what Whisper hears. Fixes that worked: effects under a line at 0.1 gain or less, `"duck": 16`, and cutting the music dead before the last line.
+- A ready-made Qwen speaker (Uncle_Fu) gave a natural deep voice where a described one pitched down was misheard. `draft.sh` makes the whole ad small with sound in about two minutes.
+- New sounds in `kit/synth.py`: `rain`, `sting` (soap-opera "dun!"), `slurp`.

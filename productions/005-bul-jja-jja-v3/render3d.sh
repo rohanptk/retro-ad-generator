@@ -1,0 +1,3 @@
+# full-quality 3D frames -> blender/out/<shot>/0000.png: bash scripts/gpu.sh bash render3d.sh s1 s2 ...
+cd "$(dirname "$0")/blender"; declare -A LAST=([s1]=59 [s2]=44 [s3]=44 [s4]=59 [s5]=44 [s6]=44 [s7]=89 [s8]=44 [s9]=50 [s10]=53)
+for s in "$@"; do "/c/Program Files/Blender Foundation/Blender 5.2/blender.exe" -b --python-exit-code 1 -P shots.py -- --shot $s --frames 0-${LAST[$s]} --samples 48 2>&1 | grep -E "FRAME .* .*[05] |Error|line [0-9]" | grep -v HIP | tail -2; done

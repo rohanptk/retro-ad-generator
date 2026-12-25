@@ -1,0 +1,1 @@
+exec 2>&1; D=productions/005-bul-jja-jja-v3; .venv-tts/Scripts/python kit/voice.py gen $D --takes 8 && .venv-tts/Scripts/python kit/voice.py pick $D; .venv-music/Scripts/python kit/music.py $D 11,22,33

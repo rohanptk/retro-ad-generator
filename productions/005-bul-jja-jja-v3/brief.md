@@ -17,5 +17,11 @@
 | s6 | 255-300 | Silence. Pull back: bowl and chopsticks. Egg slurps the words off the screen | none | Sucked in letter by letter |
 | s7 | 300-390 | Night rips open into colour; jacket flies open, pack lands | sung name | Giant 3D letters slam down |
 | s8 | 390-435 | Milk looks left, right, leans in | Milk | Tiny, sneaking along the bottom |
-| s9 | 435-480 | Milk turns pink; both sob and slurp | Milk | Same noodle words, twice as big, multiplying |
-| s10 | 480-540 | Radish moon drops to fill the frame, one tear, gives the order | Moon | "Water" drops, "put on" shoves up; holds |
+| s9 | 435-486 | Milk turns pink; both sob and slurp | Milk | Same noodle words, twice as big, multiplying |
+| s10 | 486-540 | Radish moon drops to fill the frame, one tear, gives the order | Moon | "Water" drops, "put on" shoves up; holds |
+
+**Script approval:** shown in full with text effects 1 and 2 on 2026-12-25; asked "Do you approve it... so I can start on the voices and 3D?", the user answered "continue".
+**Echo type:** rising stack for the product name (s7), crash tunnel for "No!" (s2).
+
+**Tools and sources:** Blender 5.2 (3D, GPL), own 2D drawing code, Black Han Sans (OFL), Qwen3-TTS CustomVoice (Apache-2.0: Milk Aiden, Egg Sohee, Moon Uncle_Fu), ACE-Step 1.5 (MIT: ballad `ace_22`, sung name from v2), own sound effects in `kit/synth.py`.
+**Takes:** l1_4, l2_21, l3_6, l4_7, l6_6, l7_30, l8_50. s9 is 6 frames longer than scripted so "I can't quit him either!" fits; no wording changed.
