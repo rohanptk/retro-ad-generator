@@ -1,0 +1,37 @@
+{
+  "approved": "2ac3199f4407",
+  "lang": "zh-Hans",
+  "vibe": "china-state-tv",
+  "fps": 30,
+  "frames": 495,
+  "music": {"take": "ace_33", "stop": {"shot": "s7", "dt": 0.33}},
+  "fx": [
+    {"snd": "typing", "shot": "s1", "gain": 0.1},
+    {"snd": "stamp", "shot": "s2", "dt": 0.55, "gain": 0.4},
+    {"snd": "stamp", "shot": "s3", "dt": 0.25, "gain": 0.45},
+    {"snd": "stamp", "shot": "s4", "dt": 0.1, "gain": 0.35, "pan": -0.4},
+    {"snd": "stamp", "shot": "s4", "dt": 0.35, "gain": 0.35, "pan": 0.4},
+    {"snd": "stamp", "shot": "s4", "dt": 0.6, "gain": 0.4},
+    {"snd": "buzz", "shot": "s5", "gain": 0.3},
+    {"snd": "buzz", "shot": "s6", "dt": 0.3, "gain": 0.14, "pan": 0.3},
+    {"snd": "unplug", "shot": "s7", "dt": 0.33, "gain": 0.5},
+    {"snd": "crickets", "shot": "s7", "dt": 0.6, "gain": 0.1},
+    {"snd": "birds", "shot": "s8", "gain": 0.16}
+  ],
+  "lines": [
+    {"id": "l1", "duck": 14, "take": "l1_5", "shot": "s1", "start": 0, "end": 45, "lang": "zh-Hans", "voice": true, "mood": "Announcing glorious national news.", "text": "特大\n喜讯！", "say": "特大喜讯！", "sub": "Tremendous news!"},
+    {"id": "l2", "take": "l2_3", "shot": "s2", "start": 45, "end": 105, "lang": "zh-Hans", "voice": true, "mood": "Swelling with pride at the name.", "text": "山坡\n软件厂！", "say": "山坡软件厂！", "sub": "Hillside Software Factory!"},
+    {"id": "l3", "take": "l3_0", "shot": "s3", "start": 105, "end": 150, "lang": "zh-Hans", "voice": true, "mood": "Calm, absolute certainty.", "text": "软件\n没有虫！", "say": "软件没有虫！", "sub": "Our software has no bugs!"},
+    {"id": "c1", "shot": "s3", "start": 105, "end": 150, "lang": "zh-Hans", "voice": false, "caption": false, "text": "零BUG奖", "sub": "Zero BUG Award"},
+    {"id": "l4", "take": "l4_2", "shot": "s4", "start": 150, "end": 195, "lang": "zh-Hans", "voice": true, "mood": "Louder, insisting, slightly nervous.", "text": "绝对\n没有虫！", "say": "绝对没有虫！", "sub": "Absolutely no bugs!"},
+    {"id": "c2", "shot": "s4", "start": 150, "end": 195, "lang": "zh-Hans", "voice": false, "caption": false, "text": "优质产品", "sub": "Quality product"},
+    {"id": "c3", "shot": "s4", "start": 150, "end": 195, "lang": "zh-Hans", "voice": false, "caption": false, "text": "质量信得过", "sub": "Quality you can trust"},
+    {"id": "l5", "take": "l5_4", "shot": "s5", "start": 195, "end": 240, "lang": "zh-Hans", "voice": true, "mood": "Panicking, shouting, voice cracking, losing all composure.", "text": "真的\n没有虫！", "say": "真的没有虫！", "sub": "There are NO BUGS!"},
+    {"id": "l6", "take": "l6_2", "shot": "s6", "start": 240, "end": 300, "lang": "zh-Hans", "voice": true, "mood": "Forcing himself back to solemn dignity.", "text": "厂长\n亲自检查！", "say": "厂长亲自检查！", "sub": "Personally inspected by the director!"},
+    {"id": "p7", "shot": "s7", "start": 300, "end": 330, "lang": "zh-Hans", "voice": false, "caption": false, "text": "软件", "sub": "Software"},
+    {"id": "l7", "take": "l7_2", "shot": "s8", "start": 330, "end": 388, "lang": "zh-Hans", "voice": true, "mood": "Suddenly relaxed, warm and friendly, giving up.", "text": "想看虫？\n去野外！", "say": "想看虫？去野外！", "sub": "Want to see bugs? Go outdoors!"},
+    {"id": "e1", "shot": "s8", "start": 392, "end": 495, "lang": "zh-Hans", "voice": false, "caption": false, "text": "厂址：野外", "sub": "Factory address: outdoors"},
+    {"id": "e2", "shot": "s8", "start": 412, "end": 495, "lang": "zh-Hans", "voice": false, "caption": false, "text": "电话：别打了", "sub": "Phone: stop calling"},
+    {"id": "l8", "take": "l8_e5", "duck": 15, "shot": "s8", "start": 388, "end": 463, "lang": "en", "voice": true, "screen": false, "mood": "Grand, confident final slogan, clear words.", "text": "Zero bugs inside. Real bugs outside!", "sub": "Zero bugs inside. Real bugs outside!"}
+  ]
+}

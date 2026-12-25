@@ -1,0 +1,29 @@
+{
+  "approved": "5baef45d9798",
+  "lang": "hi",
+  "vibe": "india-doordarshan",
+  "fps": 30,
+  "frames": 585,
+  "voice": {"guide": "vibes/india-doordarshan/voices/hindi-man.flac", "tone": "vibes/india-doordarshan/voices/hindi-man.flac", "exaggeration": 0.45, "cfg": 0.4, "room": 0.5},
+  "music": {"take": "ace_11", "caption": "Original 1960s Indian government newsreel music, instrumental. Grave tanpura drone, low bowed strings, slow ominous timpani beats, sparse single harmonium notes, solemn warning mood, mono black and white film sound.", "bpm": 80, "key": "D minor"},
+  "song": {"take": "chorus-4A", "shot": "s6", "from": 0.4, "caption": "Original joyful Indian village folk chorus. Hearty male lead singer with a mixed group answering, clear Hindi words, dholak and dhol groove, harmonium, hand claps, manjira, festive, catchy, 1980s television recording.", "bpm": 120, "key": "D major"},
+  "fx": [
+    {"snd": "typing", "shot": "s2", "dt": 0.1, "gain": 0.07},
+    {"snd": "stamp", "shot": "s1", "dt": 0.1, "gain": 0.4},
+    {"snd": "stamp", "shot": "s3", "gain": 0.35},
+    {"snd": "stamp", "shot": "s4", "gain": 0.35},
+    {"snd": "whoosh", "shot": "s6", "gain": 0.25},
+    {"snd": "birds", "shot": "s6", "gain": 0.08}
+  ],
+  "lines": [
+    {"id": "l1", "shot": "s1", "start": 0, "end": 60, "lang": "hi", "voice": true, "screen": true, "mood": "Grave public announcement.", "text": "एक ज़रूरी\nसूचना", "say": "एक ज़रूरी सूचना।", "sub": "An important notice."},
+    {"id": "c1", "shot": "s1", "start": 0, "end": 60, "lang": "hi", "voice": false, "caption": false, "text": "जनहित में जारी", "sub": "Issued in the public interest"},
+    {"id": "l2", "shot": "s2", "start": 60, "end": 150, "lang": "hi", "voice": true, "mood": "Solemn health warning, slow and clear.", "text": "ज़्यादा प्रॉम्प्टिंग\nस्वास्थ्य के लिए\nहानिकारक है", "say": "ज़्यादा प्रॉम्प्टिंग स्वास्थ्य के लिए हानिकारक है।", "sub": "Excessive prompting is harmful to health."},
+    {"id": "l3", "shot": "s3", "start": 150, "end": 215, "lang": "hi", "voice": true, "mood": "Shocked, disapproving.", "text": "लक्षण:\nमाँ को भी प्रॉम्प्ट!", "say": "लक्षण: माँ को भी प्रॉम्प्ट!", "sub": "Symptoms: prompting even your mother!"},
+    {"id": "c2", "shot": "s3", "start": 150, "end": 215, "lang": "hi", "voice": false, "text": "माँ, पाँच पॉइंट\nमें बताओ", "sub": "\"Mum, tell me in five points\""},
+    {"id": "l4", "shot": "s4", "start": 215, "end": 260, "lang": "hi", "voice": true, "mood": "Ominous.", "text": "धूप से डर!", "sub": "Fear of sunlight!"},
+    {"id": "l5", "shot": "s5", "start": 260, "end": 315, "lang": "hi", "voice": true, "mood": "Grave, then a smile creeping in.", "text": "इलाज\nसिर्फ़ एक…", "say": "इलाज सिर्फ़ एक।", "sub": "There is only one cure..."},
+    {"id": "l6", "shot": "s6", "start": 315, "end": 585, "lang": "hi", "voice": false, "sung": true, "text": "छोड़ो प्रॉम्प्ट, बाहर आओ,\nघास को ज़रा हाथ लगाओ!", "sub": "Drop the prompt, come on out, go and touch some grass!"},
+    {"id": "c3", "shot": "s6", "start": 525, "end": 585, "lang": "hi", "voice": false, "caption": false, "text": "कंप्यूटर बंद कीजिए", "sub": "Please switch off the computer"}
+  ]
+}

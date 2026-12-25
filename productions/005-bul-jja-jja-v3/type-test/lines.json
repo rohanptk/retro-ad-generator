@@ -1,0 +1,74 @@
+{
+ "lang": "ko",
+ "vibe": "korea-cm-song",
+ "fps": 30,
+ "frames": 360,
+ "lines": [
+  {
+   "id": "t1",
+   "shot": "s1",
+   "start": 0,
+   "end": 60,
+   "lang": "ko",
+   "voice": false,
+   "caption": false,
+   "text": "불짜짜!",
+   "sub": ""
+  },
+  {
+   "id": "t2",
+   "shot": "s2",
+   "start": 60,
+   "end": 120,
+   "lang": "ko",
+   "voice": false,
+   "caption": false,
+   "text": "아니야",
+   "sub": ""
+  },
+  {
+   "id": "t3",
+   "shot": "s3",
+   "start": 120,
+   "end": 180,
+   "lang": "ko",
+   "voice": false,
+   "caption": false,
+   "text": "너... 울어?",
+   "sub": ""
+  },
+  {
+   "id": "t4",
+   "shot": "s4",
+   "start": 180,
+   "end": 240,
+   "lang": "ko",
+   "voice": false,
+   "caption": false,
+   "text": "나쁜 남자",
+   "sub": ""
+  },
+  {
+   "id": "t5",
+   "shot": "s5",
+   "start": 240,
+   "end": 300,
+   "lang": "ko",
+   "voice": false,
+   "caption": false,
+   "text": "못 끊겠어!",
+   "sub": ""
+  },
+  {
+   "id": "t6",
+   "shot": "s6",
+   "start": 300,
+   "end": 360,
+   "lang": "ko",
+   "voice": false,
+   "caption": false,
+   "text": "그놈",
+   "sub": ""
+  }
+ ]
+}

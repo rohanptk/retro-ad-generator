@@ -1,0 +1,18 @@
+{
+  "lang": "ko",
+  "vibe": "korea-cm-song",
+  "fps": 30,
+  "frames": 540,
+  "lines": [
+    {"id": "l1", "shot": "s1", "start": 0, "end": 60, "lang": "ko", "voice": true, "mood": "Tender, worried, melodramatic whisper.", "text": "너... 울어?", "sub": "Are you... crying?"},
+    {"id": "l2", "shot": "s2", "start": 60, "end": 105, "lang": "ko", "voice": true, "mood": "Heartbroken, over-acted denial, voice breaking.", "text": "아니야!", "sub": "No!"},
+    {"id": "l3", "shot": "s3", "start": 105, "end": 150, "lang": "ko", "voice": true, "mood": "Jealous, furious, trembling.", "text": "그놈 때문이야?", "sub": "Is it because of HIM?"},
+    {"id": "c1", "shot": "s4", "start": 150, "end": 210, "lang": "ko", "voice": false, "text": "나쁜 남자", "sub": "The bad boy"},
+    {"id": "l4", "shot": "s5", "start": 210, "end": 255, "lang": "ko", "voice": true, "mood": "Wailing confession, sobbing.", "text": "못 끊겠어!", "sub": "I can't quit him!"},
+    {"id": "p1", "shot": "s7", "start": 300, "end": 390, "lang": "ko", "voice": false, "caption": false, "text": "매운 짜장라면", "sub": "Spicy black bean ramen (on the pack)"},
+    {"id": "l5", "shot": "s7", "start": 330, "end": 390, "lang": "ko", "voice": false, "sung": true, "text": "불짜짜!", "sub": "Bul-Jja-Jja!"},
+    {"id": "l6", "shot": "s8", "start": 390, "end": 435, "lang": "ko", "voice": true, "mood": "Guilty, tempted whisper.", "text": "한 입만...", "sub": "Just one bite..."},
+    {"id": "l7", "shot": "s9", "start": 435, "end": 480, "lang": "ko", "voice": true, "mood": "Wailing, sobbing, mouth full.", "text": "나도 못 끊겠어!", "sub": "I can't quit him either!"},
+    {"id": "l8", "shot": "s10", "start": 480, "end": 540, "lang": "ko", "voice": true, "mood": "Huge, deep, ancient voice giving a blunt order.", "text": "물 올려!", "sub": "Put the water on!"}
+  ]
+}

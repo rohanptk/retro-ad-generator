@@ -1,0 +1,4 @@
+All fonts: SIL Open Font License 1.1, from github.com/google/fonts (ofl/<name>), fetched 2026-12-24.
+Dela Gothic One: ja. Noto Sans TC (Taiwan forms): zh-Hant. Noto Serif SC and Noto Sans SC (mainland forms): zh-Hans. Black Han Sans: ko.
+Anton: English. Archivo Black: counter digits. Barlow Semi Condensed: subtitles.
+Baloo 2 and Rozha One: hi.

@@ -1,0 +1,29 @@
+{
+  "ja": {
+    "name": "Japanese", "vibe": "japan-showa", "whisper": "ja", "font": "DelaGothicOne-Regular.ttf", "ref": "国",
+    "full": true, "open": true, "cornerMarks": true,
+    "voice": { "engine": "qwen", "speaker": "Ono_Anna", "language": "Japanese" },
+    "accent": "a very strong Japanese accent"
+  },
+  "ko": {
+    "name": "Korean", "vibe": "korea-cm-song", "whisper": "ko", "font": "BlackHanSans-Regular.ttf", "ref": "빨",
+    "voice": { "engine": "qwen", "speaker": "Sohee", "language": "Korean" },
+    "accent": "a very strong Korean accent"
+  },
+  "zh-Hant": {
+    "name": "Chinese (Taiwan)", "vibe": "taiwan-hype", "whisper": "zh", "font": "NotoSansTC-VF.ttf", "ref": "国", "full": true,
+    "voice": { "engine": "qwen", "speaker": "Vivian", "language": "Chinese" },
+    "accent": "a very strong Taiwanese Mandarin accent"
+  },
+  "zh-Hans": {
+    "name": "Chinese (mainland)", "vibe": "china-state-tv", "whisper": "zh", "font": "NotoSerifSC-VF.ttf", "ref": "国", "full": true, "markShift": 0.2,
+    "voice": { "engine": "qwen", "speaker": "Uncle_Fu", "language": "Chinese" },
+    "accent": "a very strong mainland Chinese accent"
+  },
+  "hi": {
+    "name": "Hindi", "vibe": "india-doordarshan", "whisper": "hi", "font": "Baloo2-VF.ttf", "ref": "क", "unit": "word", "tall": 1.7,
+    "voice": { "engine": "chatterbox" },
+    "accent": "a very strong Indian accent"
+  },
+  "en": { "name": "English", "whisper": "en", "font": "Anton-Regular.ttf", "ref": "H", "gap": 0.045 }
+}

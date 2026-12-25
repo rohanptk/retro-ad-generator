@@ -1,0 +1,37 @@
+{
+  "approved": "f5187b47ecc4",
+  "lang": "hi",
+  "vibe": "india-doordarshan",
+  "fps": 30,
+  "frames": 505,
+  "voice": {"guide": "vibes/india-doordarshan/voices/hindi-woman.flac", "tone": "vibes/india-doordarshan/voices/husky-tone.flac", "blend": 0.35, "exaggeration": 0.9, "cfg": 0.4, "clear": true},
+  "music": {"take": "ace_11", "level": 0.12},
+  "fx": [
+    {"snd": "typing", "shot": "s1", "gain": 0.08},
+    {"snd": "stamp", "shot": "s2", "dt": 0.45, "gain": 0.35},
+    {"snd": "whoosh", "shot": "s3", "dt": 0.6, "gain": 0.2},
+    {"snd": "stamp", "shot": "s3", "dt": 1.05, "gain": 0.45},
+    {"snd": "sparkle", "shot": "s3", "dt": 1.4, "gain": 0.16},
+    {"snd": "stamp", "shot": "s4", "dt": 0.35, "gain": 0.3, "pan": -0.3},
+    {"snd": "stamp", "shot": "s4", "dt": 0.95, "gain": 0.3, "pan": 0.3},
+    {"snd": "stamp", "shot": "s5", "dt": 0.3, "gain": 0.3},
+    {"snd": "hatpop", "shot": "s5", "dt": 0.8, "gain": 0.35},
+    {"snd": "sparkle", "shot": "s6", "dt": 0.7, "gain": 0.2},
+    {"snd": "birds", "shot": "s6", "dt": 0.6, "gain": 0.08},
+    {"snd": "ding", "shot": "s7", "dt": 0.2, "gain": 0.15},
+    {"snd": "birds", "shot": "s8", "gain": 0.08}
+  ],
+  "lines": [
+    {"id": "l1", "duck": 14, "shot": "s1", "start": 0, "end": 55, "lang": "hi", "voice": true, "mood": "Knowing, teasing, sympathetic question.", "text": "फिर से\nप्रॉम्प्ट?", "say": "फिर से प्रॉम्प्ट?", "sub": "Prompting again?"},
+    {"id": "l2", "duck": 14, "shot": "s2", "start": 55, "end": 100, "lang": "hi", "voice": true, "mood": "Firm but kind.", "text": "अब बस\nकीजिए!", "say": "अब बस कीजिए!", "sub": "Please, that's enough!"},
+    {"id": "l3", "duck": 14, "shot": "s3", "start": 100, "end": 165, "lang": "hi", "voice": true, "mood": "Grand, delighted product reveal.", "text": "पेश है…\nअसली घास!", "say": "पेश है, असली घास!", "sub": "Presenting... Real Grass!"},
+    {"id": "c1", "shot": "s3", "start": 100, "end": 165, "lang": "hi", "voice": false, "caption": false, "text": "नई!", "sub": "New!"},
+    {"id": "l4", "duck": 14, "shot": "s4", "start": 165, "end": 225, "lang": "hi", "voice": true, "mood": "Bouncy, proud.", "text": "न वाई-फ़ाई,\nन बैटरी!", "say": "न वाई-फ़ाई, न बैटरी!", "sub": "No Wi-Fi, no battery!"},
+    {"id": "l5", "duck": 14, "shot": "s5", "start": 225, "end": 270, "lang": "hi", "voice": true, "mood": "Bouncy, even prouder.", "text": "न प्रॉम्प्ट,\nन लिमिट!", "say": "न प्रॉम्प्ट, न लिमिट!", "sub": "No prompts, no limits!"},
+    {"id": "l6", "duck": 14, "shot": "s6", "start": 270, "end": 325, "lang": "hi", "voice": true, "mood": "Warm, inviting.", "text": "बस\nछू लीजिए!", "say": "बस छू लीजिए!", "sub": "Just touch it!"},
+    {"id": "l7", "duck": 14, "shot": "s7", "start": 325, "end": 375, "lang": "hi", "voice": true, "mood": "Beaming.", "text": "पूरा परिवार\nख़ुश!", "say": "पूरा परिवार ख़ुश!", "sub": "The whole family is happy!"},
+    {"id": "l8", "duck": 14, "shot": "s8", "start": 375, "end": 505, "lang": "hi", "voice": true, "mood": "Triumphant closing offer, clear words.", "text": "बिल्कुल मुफ़्त,\nबिल्कुल ख़ास,\nघर के बाहर,\nअसली घास!", "say": "बिल्कुल मुफ़्त, बिल्कुल ख़ास, घर के बाहर, असली घास!", "sub": "Totally free, totally special: Real Grass, right outside!"},
+    {"id": "p1", "shot": "s8", "start": 375, "end": 505, "lang": "hi", "voice": false, "caption": false, "text": "असली घास", "sub": "Real Grass (on the pack)"},
+    {"id": "c2", "shot": "s8", "start": 375, "end": 505, "lang": "hi", "voice": false, "caption": false, "text": "100% क़ुदरती", "sub": "100% natural"}
+  ]
+}

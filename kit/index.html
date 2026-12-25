@@ -1,0 +1,21 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>ad</title>
+<style>html, body { margin: 0; background: transparent; } canvas { width: 1080px; height: 1920px; }</style></head>
+<body><canvas id="c" width="1080" height="1920"></canvas>
+<script src="/data.js"></script>
+<script>
+const face = (name, file, weight) => `@font-face { font-family: ${name}; font-weight: ${weight}; src: url(/kit/fonts/${file}); }`;
+document.head.appendChild(Object.assign(document.createElement('style'), { textContent: [
+  ...Object.entries(DATA.languages).map(([k, l]) => face('title-' + k, l.font, l.font.includes('VF') ? '100 900' : 900)),
+  face('Archivo', 'ArchivoBlack-Regular.ttf', 900), face('Barlow', 'BarlowSemiCondensed-Bold.ttf', 700)].join('\n') }));
+</script>
+<script src="/kit/draw.js"></script>
+<script src="/vibe.js"></script>
+<script src="/scenes.js"></script>
+<script>
+const x = document.getElementById('c').getContext('2d');
+window.ready = Comp.init(DATA).then(() => Comp.draw(x, 0));   // warm-up: Chromium draws the first frame of a fresh page slightly differently
+let chain = window.ready;
+window.show = (f, which) => chain = chain.then(() => Comp.draw(x, f, which));   // one frame at a time: frames share buffers
+</script>
+</body></html>

@@ -1,0 +1,39 @@
+{
+  "approved": "6ee7c77ca8a9",
+  "lang": "ja",
+  "vibe": "taiwan-hype",
+  "mix": "made before the one-language rule; the user chose to leave it as it is (2026-12-24)",
+  "fps": 30,
+  "frames": 450,
+  "music": {"take": "ace_11", "caption": "Original frantic 1980s Japanese TV commercial jingle, instrumental. Punchy brass section stabs, slap bass, FM synth bells, gated-reverb drums, fast disco-funk beat, playful jungle-adventure flavour with bongos and xylophone runs, bright major key, big orchestral hits, ends on one short triumphant final chord. Loud, cheerful, cheesy."},
+  "fx": [
+    {"snd": "alarm", "shot": "s1", "gain": 0.1},
+    {"snd": "droop", "shot": "s2", "dt": 0.2, "gain": 0.1},
+    {"snd": "whoosh", "shot": "s3", "dt": -0.1, "gain": 0.3, "pan": -0.3},
+    {"snd": "hatpop", "shot": "s3", "dt": 0.4, "gain": 0.4},
+    {"snd": "sparkle", "shot": "s3", "dt": 0.5, "gain": 0.22, "pan": 0.3},
+    {"snd": "whoosh", "shot": "s4", "dt": -0.25, "gain": 0.35, "pan": 0.4},
+    {"snd": "fanfare", "shot": "s4", "dt": 0.55, "gain": 0.25},
+    {"snd": "rumble", "shot": "s5", "gain": 0.4},
+    {"snd": "ticks", "shot": "s6", "gain": 0.28, "pan": 0.2},
+    {"snd": "ding", "shot": "s6", "dt": 1.15, "gain": 0.25},
+    {"snd": "whoosh", "shot": "s7", "dt": -0.25, "gain": 0.35, "pan": -0.4},
+    {"snd": "whoosh", "shot": "s8", "dt": -0.3, "gain": 0.4},
+    {"snd": "sparkle", "shot": "s8", "dt": 0.1, "gain": 0.2, "pan": -0.3},
+    {"snd": "cheer", "dt": -0.7, "gain": 0.22}
+  ],
+  "lines": [
+    {"id": "l1", "mood": "Alarmed, like breaking news.", "shot": "s1", "start": 0, "end": 48, "lang": "ja", "voice": true, "text": "クロード、上限到達！", "sub": "Claude limit reached!"},
+    {"id": "l2", "mood": "Comically exhausted wail, still loud.", "shot": "s2", "start": 48, "end": 84, "lang": "ja", "voice": true, "text": "もう働けない！", "sub": "Can't work anymore!"},
+    {"id": "l2k", "shot": "s2", "start": 54, "end": 84, "lang": "ko", "voice": false, "text": "어떡해!", "sub": "What do I do?!"},
+    {"id": "l3", "mood": "Bursting with joy, rising pitch.", "duck": 15, "shot": "s3", "start": 84, "end": 132, "lang": "ja", "voice": true, "text": "さあ、冒険だ！", "sub": "Time for adventure!"},
+    {"id": "l4", "mood": "Heroic battle cry.", "shot": "s4", "start": 132, "end": 180, "lang": "zh-Hant", "voice": true, "text": "出發！", "sub": "Let's go!"},
+    {"id": "l5", "mood": "Panicked scream, extremely fast.", "shot": "s5", "start": 180, "end": 208, "lang": "ja", "voice": true, "text": "逃げろ！", "sub": "Run!"},
+    {"id": "l5k", "mood": "Panicked, extremely fast, words run together.", "shot": "s5", "start": 208, "end": 240, "lang": "ko", "voice": true, "text": "빨리빨리!", "sub": "Hurry, hurry!"},
+    {"id": "l6", "mood": "Announcing a jackpot, as fast as possible, no pause.", "shot": "s6", "start": 240, "end": 288, "lang": "ja", "voice": true, "text": "冒険度 100万％！", "sub": "Adventure level: 1,000,000%!", "say": "冒険度、ひゃくまんパーセント！"},
+    {"id": "l7", "mood": "Joyful invitation, shouting outdoors.", "shot": "s7", "start": 288, "end": 336, "lang": "ja", "voice": true, "text": "外に出よう！", "sub": "Let's get outside!"},
+    {"id": "l8", "shot": "s8", "start": 336, "end": 450, "lang": "ja", "voice": false, "text": "人生を、大冒険に。", "sub": "Turn your life into one big adventure.", "caption": false},
+    {"id": "l9", "note": true, "shot": "s8", "start": 336, "end": 450, "lang": "ja", "voice": false, "text": "※非公式のパロディ動画です", "sub": "Unofficial parody video", "caption": false},
+    {"id": "l10", "take": "l10_k10@1.12", "mood": "Grand, confident final slogan, clear words, triumphant ending.", "duck": 15, "shot": "s8", "start": 338, "end": 450, "lang": "en", "voice": true, "text": "Claude limit reached? Time to Indiana Jones your life.", "sub": "Claude limit reached? Time to Indiana Jones your life.", "screen": false, "say": "クロード・リミット・リーチド？ タイム・トゥ・インディアナ・ジョーンズ・ユア・ライフ！"}
+  ]
+}
